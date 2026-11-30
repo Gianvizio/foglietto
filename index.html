@@ -626,6 +626,11 @@ const polys=(t,g)=>t==="Polygon"?[ll(g)]:g.map(ll);
 function initMap(L){
  map=L.map("map",{minZoom:10,maxZoom:17}).setView([45.4642,9.19],12);
  map.attributionControl.setPrefix(false).addAttribution('Quartieri: <a href="https://dati.comune.milano.it/">Comune di Milano</a> (CC BY)');
+ const CK="cb1_5ipr_1_e766be915d9bb896ed3eb83d",tu=v=>`https://basemaps.cartocdn.com/rastertiles/${v}/{z}/{x}/{y}.png?key=${CK}`,tat='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attribution">CARTO</a>';
+ const dk=()=>root.dataset.tema==="dark"?"dark":"light";
+ const base=L.tileLayer(tu(dk()+"_nolabels"),{attribution:tat,maxZoom:17,className:"tiles"}).addTo(map);
+ const lab=L.tileLayer(tu(dk()+"_only_labels"),{maxZoom:17,minZoom:15,className:"tiles"}).addTo(map);
+ window.mapTheme=()=>{base.setUrl(tu(dk()+"_nolabels"));lab.setUrl(tu(dk()+"_only_labels"))};
  for(const q of MI.q){for(const pg of polys(q.t,q.g))L.polygon(pg,{className:"nil",interactive:false}).addTo(map);
   L.marker(q.c,{icon:L.divIcon({className:"",html:`<div class="ql">${esc(q.n)}</div>`,iconSize:[120,14],iconAnchor:[60,7]}),interactive:false,keyboard:false}).addTo(map)}
  for(const pg of polys(MI.city.t,MI.city.g))L.polygon(pg,{className:"city",interactive:false}).addTo(map);
@@ -658,7 +663,7 @@ function drawMap(){
 const root=document.documentElement;
 const MOON="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z";
 const SUN="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z";
-const setTheme=t=>{root.dataset.tema=t;const d=t==="dark",l=d?"Tema chiaro":"Tema scuro";$("themeIcon").setAttribute("d",d?SUN:MOON);$("theme").setAttribute("aria-label",l);$("theme").title=l};
+const setTheme=t=>{root.dataset.tema=t;const d=t==="dark",l=d?"Tema chiaro":"Tema scuro";$("themeIcon").setAttribute("d",d?SUN:MOON);$("theme").setAttribute("aria-label",l);$("theme").title=l;window.mapTheme&&window.mapTheme()};
 let tema="light";
 try{if(localStorage.getItem("foglietto-tema")==="dark")tema="dark"}catch(e){}
 setTheme(tema);
