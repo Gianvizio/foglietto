@@ -657,7 +657,7 @@ const priceText=e=>e.p===null||e.p===undefined||e.p===""?"non indicato":+e.p===0
 const tesText=v=>{const t=tesOf(v);if(!t)return "";return `<p><span class="k">Tessera:</span> ${TIC} ${t.t==="ARCI"?"ARCI":"del locale"}${t.c?" · "+esc(t.c):""}</p>`};
 $("days").style.setProperty("--n",DAYS.length);$("days").innerHTML=DAYS.map(d=>{const [a,b]=d.l.split(" ");return `<button data-d="${d.k}" aria-pressed="${d.k===st.day}" aria-label="${d.h}"><small>${a}</small>${b}</button>`}).join("");
 const box=(k,v)=>`<label><input type="checkbox" data-${k}="${esc(v)}">${esc(v)}<small></small></label>`;
-$("cats").innerHTML=`<span class="grp">Eventi</span>`+CATS.map(c=>box("c",c)).join("")+`<span class="grp">Fissi · si vedono solo se li scegli</span>`+FCATS.map(c=>box("f",c)).join("")+`<span class="grp">Segnalati · eventi da verificare, si vedono solo se li scegli</span>`+box("c",SEG)+`<button type="button" class="clr" data-clr="c">Azzera</button>`;
+$("cats").innerHTML=`<span class="grp">Eventi</span>`+CATS.map(c=>box("c",c)).join("")+`<span class="grp">Fissi · sempre visibili, a meno che filtri solo eventi</span>`+FCATS.map(c=>box("f",c)).join("")+`<span class="grp">Segnalati · eventi da verificare, si vedono solo se li scegli</span>`+box("c",SEG)+`<button type="button" class="clr" data-clr="c">Azzera</button>`;
 $("zone").innerHTML=ZONE.map(z=>box("z",z)).join("")+`<button type="button" class="clr" data-clr="z">Azzera</button>`;
 $("fz").innerHTML=`<option value="">Non so</option>`+ZONE.map(z=>`<option>${z}</option>`).join("");
 $("fd").innerHTML=DAYS.map(d=>`<option value="${d.k}">${d.l}</option>`).join("");
@@ -665,7 +665,7 @@ $("fc").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
 const sortT=(a,b)=>(a.t?0:1)-(b.t?0:1)||a.t.localeCompare(b.t)||a.v.localeCompare(b.v,"it");
 const okBase=e=>(!st.free||(e.p===0&&(!tesOf(e.v)||tesOf(e.v).c==="gratuita")))&&(st.tes||!tesOf(e.v));
 const okDay=e=>(st.saved?SAV.has(skey(e)):(st.day==="all"||e.d===st.day))&&okBase(e);
-const fxList=()=>st.saved?[]:FISSI.filter(f=>st.fx.has(f.c)&&okBase({p:f.p,v:f.n})&&(!st.zones.size||st.zones.has(f.z)));
+const fxList=()=>st.saved?[]:FISSI.filter(f=>(st.fx.size?st.fx.has(f.c):!st.cats.size)&&okBase({p:f.p,v:f.n})&&(!st.zones.size||st.zones.has(f.z)));
 const catOk=e=>e.c===SEG?st.cats.has(SEG):st.cats.size?st.cats.has(e.c):!st.fx.size;
 const ok=e=>okDay(e)&&catOk(e)&&(!st.zones.size||st.zones.has(e.z));
 const sumLbl=(id,base,set)=>{const d=$(id),sm=d.querySelector("summary");sm.textContent=set.size?base+" ("+set.size+")":base;d.classList.toggle("on",!!set.size)};
@@ -707,7 +707,7 @@ function render(){counts();
  const fxHtml=fx.length?`<section class="day fx-sec"><h2>Fissi</h2><ol>`+fx.map(fxRow).join("")+`</ol></section>`:"";
  $("list").innerHTML=(html+fxHtml)||(st.saved&&!SAV.size?`<p class="empty">Nessun evento salvato. Apri un evento e tocca la stellina.</p>`:`<p class="empty">Niente con questi filtri.</p>`);
  if(view==="mappa")drawMap();
- $("count").textContent="Eventi: "+tot+(st.fx.size?" · Fissi: "+fx.length:"")+(st.tes?"":" · senza tessera")+(st.free?" · solo gratis":"")+(st.cats.size+st.fx.size?" · "+[...st.cats,...st.fx].join(", ").toLowerCase():"")+(st.zones.size?" · "+[...st.zones].join(" / "):"");
+ $("count").textContent="Eventi: "+tot+(fx.length?" · Fissi: "+fx.length:"")+(st.tes?"":" · senza tessera")+(st.free?" · solo gratis":"")+(st.cats.size+st.fx.size?" · "+[...st.cats,...st.fx].join(", ").toLowerCase():"")+(st.zones.size?" · "+[...st.zones].join(" / "):"");
 }
 let view="lista",map=null,layer=null,selKey=null,Lp=null;
 const loadLeaflet=()=>Lp||(Lp=new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c);
@@ -749,7 +749,7 @@ function drawMap(){
   const o=g.get(selKey),nm=[...new Set(o.ev.map(e=>e.v))].join(" / "),rs=o.ev.slice().sort((a,b)=>a.d.localeCompare(b.d)||sortT(a,b));
   $("sel").innerHTML=`<h3>${esc(nm)}</h3><p class="hint" style="margin-top:2px">${rs.length} ${rs.length===1?"evento":"eventi"}${o.ev[0].z?" · "+esc(o.ev[0].z):""}</p><ol>`+rs.map(e=>row(e,st.day==="all",true)).join("")+"</ol>";
  }else{
-  $("sel").innerHTML=`<p class="hint">${g.size?"Tocca un pin per vedere gli eventi di quel locale. Il numero è quanti eventi ci sono; i quadrati sono i posti fissi che hai scelto.":"Nessun locale con questi filtri."}${senza?` ${senza} ${senza===1?"evento non ha":"eventi non hanno"} un indirizzo e ${senza===1?"sta":"stanno"} solo nella lista.`:""}</p>`;
+  $("sel").innerHTML=`<p class="hint">${g.size?"Tocca un pin per vedere gli eventi di quel locale. Il numero è quanti eventi ci sono; i quadrati sono i posti fissi.":"Nessun locale con questi filtri."}${senza?` ${senza} ${senza===1?"evento non ha":"eventi non hanno"} un indirizzo e ${senza===1?"sta":"stanno"} solo nella lista.`:""}</p>`;
  }
 }
 const root=document.documentElement;
