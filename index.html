@@ -91,6 +91,7 @@ li.ad{list-style:none;margin:10px 0}
 .grp+label{padding-top:4px}
 .fx-sec h2::before,.fx-sec h2::after{content:" --- "}
 [hidden]{display:none!important}
+.gg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:4px 0 8px}.gg label{display:flex;align-items:center;gap:4px;font-size:14px}
 .view{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid var(--ink);margin-top:12px}
 .view button{border:0;background:transparent;color:var(--ink);font:700 15px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;min-height:46px;cursor:pointer}
 .view button+button{border-left:2px solid var(--ink)}
@@ -117,6 +118,8 @@ summary:hover .n{text-decoration:underline;text-underline-offset:3px}
 summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .t{font-weight:700;white-space:nowrap}
 .t.nd{color:var(--mute);font-weight:400}
+.t small{display:block;font-size:10px;font-weight:400;color:var(--mute);margin-top:1px}
+.t .sy{font-size:18px;line-height:1}
 .n{font:700 16px/1.25 "Atkinson Hyperlegible",system-ui,sans-serif}
 .n .v{display:inline-block;width:100%;font:400 14px/1.3 "Atkinson Hyperlegible",system-ui,sans-serif;margin-top:2px}
 .n .dy{display:inline-block;width:100%;font:700 12px "IBM Plex Mono",monospace;color:var(--mute);margin-bottom:1px}
@@ -226,7 +229,10 @@ input,select{width:100%;font:16px "IBM Plex Mono",monospace;padding:9px;border:1
    <div><label for="fd">Giorno</label><select id="fd"></select></div>
    <div><label for="ft">Ora</label><input id="ft" type="time"></div>
   </div></div>
-  <div id="frt" hidden><label for="fo2">Giorni e orari</label><input id="fo2" placeholder="es. tutti i giorni 18-21, chiuso lunedì"></div>
+  <div id="frt" hidden><label for="fq">Quando</label><select id="fq"><option value="ora">Ha un orario (es. aperitivo)</option><option value="inf">Tutte le sere ∞</option><option value="rip">Alcune sere a settimana ↻</option></select>
+  <div id="fqo" class="two"><div><label for="fq1">Dalle</label><input id="fq1" type="time"></div><div><label for="fq2">Alle</label><input id="fq2" type="time"></div></div>
+  <div id="fqr" hidden><span class="hint">Quali sere</span><div class="gg"><label><input type="checkbox" value="lun">lun</label><label><input type="checkbox" value="mar">mar</label><label><input type="checkbox" value="mer">mer</label><label><input type="checkbox" value="gio">gio</label><label><input type="checkbox" value="ven">ven</label><label><input type="checkbox" value="sab">sab</label><label><input type="checkbox" value="dom">dom</label></div></div>
+  <label for="fo2">Note sugli orari (chiusure, eccezioni)</label><input id="fo2" placeholder="es. chiuso il lunedì"></div>
   <div class="two">
    <div><label for="fc">Categoria</label><select id="fc"></select></div>
    <div><label for="fp" id="fpl">Prezzo €</label><input id="fp" type="number" min="0" step="0.5" placeholder="0 = gratis"></div>
@@ -258,15 +264,16 @@ const SEG="Segnalati";
 const TIC='<svg class="ti" viewBox="0 0 22 16" aria-hidden="true"><g fill="var(--paper)" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="4" width="12" height="8" rx="1.5" transform="rotate(-14 7.5 8)"/><rect x="8" y="4.5" width="12" height="8" rx="1.5" transform="rotate(10 14 8.5)"/></g></svg>';
 const TES={"arci bellezza":{t:"ARCI",c:"circa 14 €"},"biko":{t:"ARCI",c:"circa 13-14 €"},"circolo magnolia":{t:"ARCI",c:"12 €"},"circolo gagarin":{t:"ARCI",c:""},"tempio del futuro perduto":{t:"del locale",c:"gratuita"},"arca":{t:"del locale",c:""},"company club":{t:"del locale",c:"circa 10 €"},"circolo amelia":{t:"del locale",c:""},"circolo agorà":{t:"ARCI",c:""}};
 const FISSI=[
-{n:"La Ringhiera",c:"Aperitivo",p:15,x:"Drink e buffet",z:"Navigli, Tortona, Barona",g:[45.4521,9.1772],a:"Ripa di Porta Ticinese 5"},
-{n:"Manhattan Navigli",c:"Aperitivo",p:15,x:"Drink e buffet",z:"Navigli, Tortona, Barona",g:[45.4519,9.1763],a:"Ripa di Porta Ticinese 13"},
+{n:"La Ringhiera",q:"15:30-2",o:"Tutti i giorni 15:30-2:00",so:"trova-aperto.it, aggiornato novembre 2025",c:"Aperitivo",p:15,x:"Drink e buffet",z:"Navigli, Tortona, Barona",g:[45.4521,9.1772],a:"Ripa di Porta Ticinese 5"},
+{n:"Manhattan Navigli",q:"18:30-2",o:"Tutti i giorni, più o meno 18:30-2:00",so:"lorenzigo.com",c:"Aperitivo",p:15,x:"Drink e buffet",z:"Navigli, Tortona, Barona",g:[45.4519,9.1763],a:"Ripa di Porta Ticinese 13"},
 {n:"Spritz Navigli Milano",c:"Aperitivo",p:20,x:"Spritz da un litro e buffet",z:"Navigli, Tortona, Barona",g:[45.452,9.1765],a:"Ripa di Porta Ticinese 9"},
 {n:"Mas",c:"Aperitivo",p:null,x:"Drink e buffet",z:"Navigli, Tortona, Barona",g:[45.4519,9.1765],a:"Ripa di Porta Ticinese 11"},
 {n:"It's good",c:"Karaoke",p:null,x:"Karaoke bar",z:"Navigli, Tortona, Barona",g:[45.4485,9.1604],a:"Ripa di Porta Ticinese 115"},
 {n:"PolyGram KTV Karaoke",c:"Karaoke",p:null,x:"Sala comune e stanze private",z:"Isola, Garibaldi, Sempione",g:[45.4812,9.1752],a:"Via Paolo Sarpi 33"},
 {n:"K11 Karaoke",c:"Karaoke",p:null,x:"Stanze private",z:"Isola, Garibaldi, Sempione",g:[45.5025,9.1892],a:"Via Gioacchino Murat 85"},
-{n:"Lucky Star Karaoke",c:"Karaoke",p:null,x:"Sala comune e stanze private",z:"San Siro, Certosa, Bovisa",g:[45.5155,9.1724],a:"Via Pellegrino Rossi 93"},
-{n:"Cellar Door Milano",c:"Karaoke",p:null,x:"Stanze karaoke",z:"Centrale, NoLo, Martesana",g:[45.4954,9.2175],a:"Via Giulio e Corrado Venini 86"}];
+{n:"Lucky Star Karaoke",q:"inf",o:"Tutte le sere 18-3, venerdì e sabato fino alle 4",so:"travelm.de",c:"Karaoke",p:null,x:"Sala comune e stanze private",z:"San Siro, Certosa, Bovisa",g:[45.5155,9.1724],a:"Via Pellegrino Rossi 93"},
+{n:"R113 Ripa's Drink",q:"rip:gio sab",o:"Karaoke il giovedì e il sabato. Il locale è aperto 18-3, chiuso la domenica",so:"flawless.life (karaoke), zero.eu (orari del locale al civico 113)",c:"Karaoke",p:null,x:"Bar con karaoke due sere a settimana",z:"Navigli, Tortona, Barona",g:[45.4485,9.1604],a:"Ripa di Porta Ticinese 113"},
+{n:"Cellar Door Milano",q:"inf",o:"Dalle 7 alle 2, chiuso il lunedì",so:"trova-aperto.it, aggiornato novembre 2025",c:"Karaoke",p:null,x:"Stanze karaoke",z:"Centrale, NoLo, Martesana",g:[45.4954,9.2175],a:"Via Giulio e Corrado Venini 86"}];
 try{const x=JSON.parse(localStorage.getItem("ritrovi-miei")||"[]");if(Array.isArray(x))FISSI.push(...x)}catch(e){}
 const ZONE=["Centro","Isola, Garibaldi, Sempione","Centrale, NoLo, Martesana","Porta Venezia, Città Studi, Lambrate","Porta Romana, Corvetto, Calvairate","Navigli, Tortona, Barona","San Siro, Certosa, Bovisa","Fuori Milano"];
 const ZV={"Centro":["Spazio Diaz","MiB Milano","Superlove","Volt Club","Republic","Twiga Milano"],
@@ -689,7 +696,11 @@ const poster=e=>{const h=hsh(e.n+e.v),[a,b]=PAL[h%PAL.length],r=h%3,dl=(DAYS.fin
  return `<svg viewBox="0 0 150 200" role="img" aria-label="Immagine provvisoria"><rect width="150" height="200" fill="${a}"/>${deco}<rect x="0" y="0" width="150" height="20" fill="${b}"/><text x="75" y="14" text-anchor="middle" font-size="9" font-weight="700" font-family="IBM Plex Mono,monospace" fill="${a}" letter-spacing=".5">IMMAGINE PROVVISORIA</text><text x="12" y="38" font-size="10" font-family="IBM Plex Mono,monospace" fill="${b}">${esc((e.c||"").toUpperCase())}</text>${lines}<text x="12" y="176" font-size="10" font-family="IBM Plex Mono,monospace" fill="${b}">${esc(dl)}${e.t?" · "+esc(e.t):""}</text><text x="12" y="190" font-size="9" font-family="IBM Plex Mono,monospace" fill="${b}" opacity=".85">${esc(e.v.slice(0,24))}</text></svg>`};
 const shareTxt=e=>`${e.n} · ${e.v}${e.t?" · "+e.t:""} ${link(e)}`;
 const row=(e,showDay,open)=>`<li${SAV.has(skey(e))?' class="saved"':""} data-k="${esc(skey(e))}"><details${open?" open":""}><summary><span class="t${e.t?"":" nd"}">${e.t?esc(e.t):"--:--"}</span><span class="n">${showDay?`<span class="dy">${esc((DAYS.find(x=>x.k===e.d)||{}).l||"")}</span>`:""}<span class="mk">${STAR}</span>${e.w?'<span class="wn" title="Segnalato, da verificare">⚠</span>':""}${esc(e.n)}<span class="v">${esc(e.v)}</span></span>${price(e)}</summary><div class="more"><div class="mtop"><button type="button" class="thumb" data-pv="1" aria-label="Apri la locandina">${poster(e)}</button><div>${e.ds?`<p class="desc">${esc(e.ds)}</p>`:""}${e.l?`<p><span class="k">Line-up:</span> ${esc(e.l)}</p>`:""}<span class="tag">Immagine sostitutiva. Quella originale comparirà solo con il permesso di chi l'ha pubblicata.</span></div></div>${e.g?`<p><span class="k">Genere:</span> ${esc(e.g)}</p>`:""}<p><span class="k">Categoria:</span> ${esc(e.c)}</p>${e.z?`<p><span class="k">Zona:</span> ${esc(e.z)}</p>`:""}${tesText(e.v)}<p><span class="k">Fonte:</span> ${esc(e.s)}</p><div class="lks"><a class="lk main" href="${esc(link(e))}" target="_blank" rel="noopener">Evento ↗</a>${e.v==="vedi fonte"?"":`<a class="lk" href="${esc(mapUrl(e.v))}" target="_blank" rel="noopener">Indicazioni ↗</a>`}<button type="button" class="lk sv" data-save="${esc(skey(e))}" aria-pressed="${SAV.has(skey(e))}" aria-label="Salva" title="Salva">${STAR}</button><button type="button" class="lk sh" data-share="${esc(shareTxt(e))}" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7z" fill="currentColor"/><path d="M5 11h3v2H7v6h10v-6h-1v-2h3v10H5z" fill="currentColor"/></svg></button></div></div></details></li>`;
-const fxRow=f=>`<li><details><summary><span class="t nd"></span><span class="n">${f.w?'<span class="wn" title="Segnalato, da verificare">⚠</span>':""}${esc(f.n)}<span class="v">${esc(f.c)} · ${esc(f.a)}</span></span>${price({p:f.p,v:f.n})}</summary><div class="more"><p>${esc(f.x)}</p><p><span class="k">Zona:</span> ${esc(f.z)}</p><p><span class="k">Indirizzo:</span> ${esc(f.a)}</p><p><span class="k">Prezzo:</span> ${f.p==null?"non indicato":"circa "+num(f.p)+" € (da recensioni)"}</p><p><span class="k">Orari:</span> ${f.o?esc(f.o):"da verificare sul posto o sul loro profilo"}</p>${f.s?`<p><span class="k">Fonte:</span> ${esc(f.s)}</p>`:""}<div class="lks"><a class="lk main" href="${esc(safe(f.u)||"https://www.google.com/search?q="+encodeURIComponent(f.n+" Milano"))}" target="_blank" rel="noopener">Posto ↗</a><a class="lk" href="${esc("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.n+", "+f.a+", Milano"))}" target="_blank" rel="noopener">Indicazioni ↗</a></div></div></details></li>`;
+const fxCol=f=>{const q=f.q||"";if(q==="inf")return '<span class="t" title="Tutte le sere"><span class="sy">∞</span></span>';
+ if(q.startsWith("rip:"))return `<span class="t" title="Ogni settimana"><span class="sy">↻</span><small>${esc(q.slice(4))}</small></span>`;
+ if(q.includes("-")){const [a,b]=q.split("-");return `<span class="t">${esc(a)}<small>→ ${esc(b)}</small></span>`}
+ return '<span class="t nd">--:--</span>'};
+const fxRow=f=>`<li><details><summary>${fxCol(f)}<span class="n">${f.w?'<span class="wn" title="Segnalato, da verificare">⚠</span>':""}${esc(f.n)}<span class="v">${esc(f.c)} · ${esc(f.a)}</span></span>${price({p:f.p,v:f.n})}</summary><div class="more"><p>${esc(f.x)}</p><p><span class="k">Zona:</span> ${esc(f.z)}</p><p><span class="k">Indirizzo:</span> ${esc(f.a)}</p><p><span class="k">Prezzo:</span> ${f.p==null?"non indicato":"circa "+num(f.p)+" € (da recensioni)"}</p><p><span class="k">Orari:</span> ${f.o?esc(f.o):"non trovati, da verificare sul posto o sul loro profilo"}</p>${f.so?`<p><span class="k">Fonte orari:</span> ${esc(f.so)}</p>`:""}${f.s?`<p><span class="k">Fonte:</span> ${esc(f.s)}</p>`:""}<div class="lks"><a class="lk main" href="${esc(safe(f.u)||"https://www.google.com/search?q="+encodeURIComponent(f.n+" Milano"))}" target="_blank" rel="noopener">Posto ↗</a><a class="lk" href="${esc("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(f.n+", "+f.a+", Milano"))}" target="_blank" rel="noopener">Indicazioni ↗</a></div></div></details></li>`;
 
 const ADS=[
  {bg:"#1f3b2d",fg:"#f3e9d2",ac:"#e8b44a",t:"OSTERIA DEL TRAM",s:"Cena prima della serata · via di Prova 12",c:"PRENOTA"},
@@ -708,7 +719,7 @@ function render(){counts();
   if(!rows.length)return "";
   return `<section class="day"><h2>${d.h}</h2><ol>`+rows.map(e=>{n++;return row(e,false)+(n%AD_OGNI===0?adBox(ADS[(n/AD_OGNI)%ADS.length],"li",640,150):"")}).join("")+`</ol></section>`;
  }).join("");
- if(view==="ritrovi"){const rt=rtList();$("list").innerHTML=rt.length?`<section class="day fx-sec"><h2>Ritrovi</h2><p class="hint">Posti dove andare senza guardare il calendario.</p><ol>`+rt.map(fxRow).join("")+`</ol></section>`:`<p class="empty">Nessun ritrovo con questi filtri.</p>`;
+ if(view==="ritrovi"){const rt=rtList();$("list").innerHTML=rt.length?`<section class="day fx-sec"><h2>Ritrovi</h2><p class="hint">Posti dove andare senza guardare il calendario. ∞ tutte le sere · ↻ ogni settimana, nei giorni indicati.</p><ol>`+rt.map(fxRow).join("")+`</ol></section>`:`<p class="empty">Nessun ritrovo con questi filtri.</p>`;
   $("count").textContent="Ritrovi: "+rt.length+(st.free?" · solo gratis":"")+(st.fx.size?" · "+[...st.fx].join(", ").toLowerCase():"")+(st.zones.size?" · "+[...st.zones].join(" / "):"");return}
  const fx=view==="mappa"?fxList():[];
  $("list").innerHTML=html||(st.saved&&!SAV.size?`<p class="empty">Nessun evento salvato. Apri un evento e tocca la stellina.</p>`:`<p class="empty">Niente con questi filtri.</p>`);
@@ -804,16 +815,20 @@ const rtMode=()=>$("fk").value==="ritrovo";
 const formMode=()=>{const r=rtMode();$("fev").hidden=r;$("frt").hidden=!r;$("fh").textContent=r?"Inserisci un ritrovo":"Inserisci un evento";$("fnl").textContent=r?"Nome del posto":"Nome dell'evento";$("fpl").textContent=r?"Prezzo indicativo €":"Prezzo €";
  $("fc").innerHTML=(r?FCATS:CATS).map(c=>`<option>${esc(c)}</option>`).join("");$("faw").hidden=!r&&$("fr").value!=="locale";$("fa").required=r;$("fvw").hidden=r;$("fv").required=!r};
 $("fk").addEventListener("change",formMode);
+const fqMode=()=>{const v=$("fq").value;$("fqo").hidden=v!=="ora";$("fqr").hidden=v!=="rip"};$("fq").addEventListener("change",fqMode);
 $("fr").addEventListener("change",()=>{$("faw").hidden=!rtMode()&&$("fr").value!=="locale"});
 $("cancel").addEventListener("click",()=>$("dlg").close());
 $("f").addEventListener("submit",e=>{e.preventDefault();
  const p=$("fp").value===""?null:+$("fp").value;
  if(rtMode()){const nm=$("fn").value.trim(),k=nm.toLowerCase(),ro=$("fr").value,w=ro!=="locale";
   if(!nm||!$("fa").value.trim()||!$("fe").value||!$("fpr").checked)return;
-  const f={n:nm,c:$("fc").value,p,x:"",o:$("fo2").value.trim(),z:$("fz").value||VZ[k]||"",a:$("fa").value.trim(),g:GEO[k]||null,u:safe($("fl").value.trim()),w,s:w?"Segnalato, da verificare":"Inserito dal luogo"};
+  const qv=$("fq").value,gg=[...$("fqr").querySelectorAll("input:checked")].map(i=>i.value);
+  const q=qv==="inf"?"inf":qv==="rip"?(gg.length?"rip:"+gg.join(" "):""):($("fq1").value?$("fq1").value+"-"+($("fq2").value||"?"):"");
+  const ot=qv==="inf"?"Tutte le sere":qv==="rip"?(gg.length?"Ogni settimana: "+gg.join(", "):""):($("fq1").value?"Dalle "+$("fq1").value+($("fq2").value?" alle "+$("fq2").value:""):"");
+  const f={n:nm,c:$("fc").value,p,x:"",q,o:[ot,$("fo2").value.trim()].filter(Boolean).join("; "),z:$("fz").value||VZ[k]||"",a:$("fa").value.trim(),g:GEO[k]||null,u:safe($("fl").value.trim()),w,s:w?"Segnalato, da verificare":"Inserito dal luogo"};
   FISSI.push(f);try{const x=JSON.parse(localStorage.getItem("ritrovi-miei")||"[]");x.push(f);localStorage.setItem("ritrovi-miei",JSON.stringify(x))}catch(err){}
   try{const pr=JSON.parse(localStorage.getItem("profili-miei")||"[]");pr.push({ruolo:ro,nome:$("fo").value.trim(),email:$("fe").value.trim(),indirizzo:$("fa").value.trim(),ritrovo:nm});localStorage.setItem("profili-miei",JSON.stringify(pr))}catch(err){}
-  $("f").reset();formMode();$("dlg").close();[...$("view").children].find(b=>b.dataset.v==="ritrovi").click();return}
+  $("f").reset();formMode();fqMode();$("dlg").close();[...$("view").children].find(b=>b.dataset.v==="ritrovi").click();return}
  const vk=$("fv").value.trim().toLowerCase(),known=!!(VZ[vk]||GEO[vk]),ro=$("fr").value,w=ro==="altro"||!known;
  const n={d:$("fd").value,t:$("ft").value,n:$("fn").value.trim(),v:$("fv").value.trim(),c:(ro==="altro"&&!known)?SEG:$("fc").value,p,da:false,w,s:w?"Segnalato, da verificare":(ro==="locale"?"Inserito dal luogo":"Inserito dall'organizzatore"),u:safe($("fl").value.trim()),z:$("fz").value||VZ[$("fv").value.trim().toLowerCase()]||""};
  if(!n.n||!n.v||!n.u||!$("fe").value||!$("fpr").checked)return;
