@@ -1,0 +1,23 @@
+{
+ "dice": {
+  "status": 200,
+  "len": 465857,
+  "next": true,
+  "ld": 3,
+  "server": false
+ },
+ "xceed": {
+  "status": 200,
+  "len": 969502,
+  "next": false,
+  "ld": 6,
+  "server": false
+ },
+ "eventbrite": {
+  "status": 405,
+  "len": 2543,
+  "next": false,
+  "ld": 0,
+  "server": false
+ }
+}
